@@ -26,6 +26,7 @@ export default function Header() {
 
         <nav className="hidden md:flex items-center gap-8">
           <NavLink to="/carros" className={navLink} data-testid="nav-comprar">Comprar</NavLink>
+          <NavLink to="/encontrar-carro" className={navLink} data-testid="nav-encontrar">Encontrar Carro</NavLink>
           <NavLink to="/favoritos" className={navLink} data-testid="nav-favoritos">
             Favoritos {favorites.length > 0 && <span className="ml-1 text-xs bg-[#E60000] text-white px-1.5 py-0.5 rounded-sm">{favorites.length}</span>}
           </NavLink>

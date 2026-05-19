@@ -11,6 +11,7 @@ import Listings from "./pages/Listings";
 import CarDetail from "./pages/CarDetail";
 import Favorites from "./pages/Favorites";
 import Compare from "./pages/Compare";
+import FindCar from "./pages/FindCar";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 
@@ -32,6 +33,7 @@ function Shell() {
           <Route path="/carro/:id" element={<CarDetail />} />
           <Route path="/favoritos" element={<Favorites />} />
           <Route path="/comparar" element={<Compare />} />
+          <Route path="/encontrar-carro" element={<FindCar />} />
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<ProtectedAdmin><AdminDashboard /></ProtectedAdmin>} />
           <Route path="*" element={<Navigate to="/" replace />} />

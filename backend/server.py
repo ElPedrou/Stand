@@ -124,6 +124,12 @@ class CarBase(BaseModel):
     description: str = ""
     images: List[str] = []  # storage paths
     featured: bool = False
+    # Internal/admin-only
+    cost_price: float = 0.0          # quanto custou ao stand
+    warranty_until: Optional[str] = None  # ISO date string, garantia ativa enquanto > now
+    sold: bool = False
+    sold_at: Optional[str] = None
+    sold_price: Optional[float] = None
 
 class CarCreate(CarBase):
     pass
@@ -144,6 +150,26 @@ class CarUpdate(BaseModel):
     description: Optional[str] = None
     images: Optional[List[str]] = None
     featured: Optional[bool] = None
+    cost_price: Optional[float] = None
+    warranty_until: Optional[str] = None
+    sold: Optional[bool] = None
+    sold_at: Optional[str] = None
+    sold_price: Optional[float] = None
+
+class CarRequestCreate(BaseModel):
+    name: str
+    email: EmailStr
+    phone: str = ""
+    brand: str = ""
+    model: str = ""
+    year_min: Optional[int] = None
+    year_max: Optional[int] = None
+    price_max: Optional[float] = None
+    fuel: str = ""
+    transmission: str = ""
+    body_type: str = ""
+    km_max: Optional[int] = None
+    notes: str = ""
 
 class Car(CarBase):
     id: str
@@ -196,9 +222,14 @@ async def me(user: dict = Depends(get_current_user)):
     return user
 
 # ------------- Cars endpoints -------------
-def _car_doc_to_model(doc: dict) -> dict:
-    doc.pop("_id", None)
-    return doc
+ADMIN_ONLY_CAR_FIELDS = {"cost_price"}
+
+def _strip_admin_fields(car: dict) -> dict:
+    if not car:
+        return car
+    for k in ADMIN_ONLY_CAR_FIELDS:
+        car.pop(k, None)
+    return car
 
 @api_router.get("/cars")
 async def list_cars(
@@ -264,6 +295,7 @@ async def list_cars(
     total = await db.cars.count_documents(query)
     cursor = db.cars.find(query, {"_id": 0}).sort(sort_order).skip(skip).limit(limit)
     items = await cursor.to_list(length=limit)
+    items = [_strip_admin_fields(c) for c in items]
     return {"items": items, "total": total}
 
 @api_router.get("/cars/brands")
@@ -277,6 +309,7 @@ async def cars_by_ids(payload: dict):
     if not isinstance(ids, list):
         return []
     items = await db.cars.find({"id": {"$in": ids}}, {"_id": 0}).to_list(length=100)
+    items = [_strip_admin_fields(c) for c in items]
     # preserve order
     by_id = {c["id"]: c for c in items}
     return [by_id[i] for i in ids if i in by_id]
@@ -286,7 +319,7 @@ async def get_car(car_id: str):
     car = await db.cars.find_one({"id": car_id}, {"_id": 0})
     if not car:
         raise HTTPException(status_code=404, detail="Carro não encontrado")
-    return car
+    return _strip_admin_fields(car)
 
 @api_router.post("/cars")
 async def create_car(data: CarCreate, _: dict = Depends(require_admin)):
@@ -323,6 +356,117 @@ async def toggle_feature(car_id: str, _: dict = Depends(require_admin)):
     new_val = not car.get("featured", False)
     await db.cars.update_one({"id": car_id}, {"$set": {"featured": new_val}})
     return {"featured": new_val}
+
+# ------------- Admin: full cars (with cost_price), stats -------------
+@api_router.get("/admin/cars")
+async def admin_list_cars(_: dict = Depends(require_admin), limit: int = 500, q: Optional[str] = None):
+    query: dict = {}
+    if q:
+        query["$or"] = [
+            {"brand": {"$regex": q, "$options": "i"}},
+            {"model": {"$regex": q, "$options": "i"}},
+        ]
+    items = await db.cars.find(query, {"_id": 0}).sort([("created_at", -1)]).limit(limit).to_list(length=limit)
+    return items
+
+@api_router.get("/admin/cars/{car_id}")
+async def admin_get_car(car_id: str, _: dict = Depends(require_admin)):
+    car = await db.cars.find_one({"id": car_id}, {"_id": 0})
+    if not car:
+        raise HTTPException(status_code=404, detail="Carro não encontrado")
+    return car
+
+@api_router.get("/admin/stats")
+async def admin_stats(_: dict = Depends(require_admin)):
+    now_iso = datetime.now(timezone.utc).isoformat()
+    cars = await db.cars.find({}, {"_id": 0}).to_list(length=10000)
+    total = len(cars)
+    in_stock = [c for c in cars if not c.get("sold")]
+    sold = [c for c in cars if c.get("sold")]
+    invested = sum((c.get("cost_price") or 0) for c in cars)
+    invested_stock = sum((c.get("cost_price") or 0) for c in in_stock)
+    invested_sold = sum((c.get("cost_price") or 0) for c in sold)
+    listed_value = sum((c.get("price") or 0) for c in in_stock)
+    revenue = sum((c.get("sold_price") or c.get("price") or 0) for c in sold)
+    realized_profit = revenue - invested_sold
+    potential_profit = listed_value - invested_stock
+    featured = sum(1 for c in cars if c.get("featured"))
+    warranty_active = sum(1 for c in cars if c.get("warranty_until") and c["warranty_until"] > now_iso)
+    # By brand
+    by_brand: dict = {}
+    for c in cars:
+        b = c.get("brand", "?")
+        by_brand.setdefault(b, {"brand": b, "count": 0, "value": 0})
+        by_brand[b]["count"] += 1
+        by_brand[b]["value"] += (c.get("price") or 0)
+    by_brand_list = sorted(by_brand.values(), key=lambda x: x["count"], reverse=True)
+    # By fuel
+    by_fuel: dict = {}
+    for c in cars:
+        f = c.get("fuel", "?")
+        by_fuel[f] = by_fuel.get(f, 0) + 1
+    # requests
+    pending_requests = await db.car_requests.count_documents({"status": "pending"})
+    total_requests = await db.car_requests.count_documents({})
+    avg_price = (sum(c.get("price", 0) for c in in_stock) / len(in_stock)) if in_stock else 0
+    avg_margin_pct = ((potential_profit / invested_stock) * 100) if invested_stock else 0
+    return {
+        "total_cars": total,
+        "in_stock": len(in_stock),
+        "sold": len(sold),
+        "featured": featured,
+        "warranty_active": warranty_active,
+        "invested": round(invested, 2),
+        "invested_stock": round(invested_stock, 2),
+        "invested_sold": round(invested_sold, 2),
+        "listed_value": round(listed_value, 2),
+        "revenue": round(revenue, 2),
+        "realized_profit": round(realized_profit, 2),
+        "potential_profit": round(potential_profit, 2),
+        "avg_price": round(avg_price, 2),
+        "avg_margin_pct": round(avg_margin_pct, 1),
+        "by_brand": by_brand_list,
+        "by_fuel": [{"fuel": k, "count": v} for k, v in sorted(by_fuel.items(), key=lambda x: -x[1])],
+        "pending_requests": pending_requests,
+        "total_requests": total_requests,
+    }
+
+# ------------- Car requests (Encontre o seu carro) -------------
+@api_router.post("/car-requests")
+async def create_car_request(data: CarRequestCreate):
+    doc = data.model_dump()
+    doc["id"] = str(uuid.uuid4())
+    doc["status"] = "pending"  # pending, contacted, found, closed
+    doc["created_at"] = datetime.now(timezone.utc).isoformat()
+    await db.car_requests.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+@api_router.get("/car-requests")
+async def list_car_requests(_: dict = Depends(require_admin), status: Optional[str] = None):
+    query = {}
+    if status:
+        query["status"] = status
+    items = await db.car_requests.find(query, {"_id": 0}).sort([("created_at", -1)]).to_list(length=1000)
+    return items
+
+@api_router.patch("/car-requests/{req_id}")
+async def update_car_request(req_id: str, payload: dict, _: dict = Depends(require_admin)):
+    allowed = {k: v for k, v in payload.items() if k in {"status", "notes"} and v is not None}
+    if not allowed:
+        raise HTTPException(status_code=400, detail="Sem alterações")
+    result = await db.car_requests.update_one({"id": req_id}, {"$set": allowed})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado")
+    item = await db.car_requests.find_one({"id": req_id}, {"_id": 0})
+    return item
+
+@api_router.delete("/car-requests/{req_id}")
+async def delete_car_request(req_id: str, _: dict = Depends(require_admin)):
+    result = await db.car_requests.delete_one({"id": req_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Pedido não encontrado")
+    return {"ok": True}
 
 # ------------- Files endpoints -------------
 ALLOWED_MIME = {"image/jpeg", "image/png", "image/webp", "image/gif"}
@@ -388,6 +532,9 @@ async def on_startup():
         await db.cars.create_index("id", unique=True)
         await db.cars.create_index("brand")
         await db.cars.create_index("featured")
+        await db.cars.create_index("sold")
+        await db.car_requests.create_index("status")
+        await db.car_requests.create_index("created_at")
         await db.login_attempts.create_index("identifier")
     except Exception as e:
         logging.warning(f"Index creation issue: {e}")
@@ -411,9 +558,25 @@ async def on_startup():
     count = await db.cars.count_documents({})
     if count == 0:
         for c in SAMPLE_CARS:
-            doc = {**c, "id": str(uuid.uuid4()), "created_at": datetime.now(timezone.utc).isoformat()}
+            doc = {
+                **c,
+                "id": str(uuid.uuid4()),
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "cost_price": round((c.get("price", 0) or 0) * 0.82, 2),
+                "warranty_until": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat(),
+                "sold": False,
+            }
             await db.cars.insert_one(doc)
         logging.info(f"Seeded {len(SAMPLE_CARS)} cars")
+    # Backfill cost_price for cars missing it (legacy seeds)
+    async for legacy in db.cars.find({"$or": [{"cost_price": {"$exists": False}}, {"cost_price": 0}]}, {"_id": 0, "id": 1, "price": 1}):
+        await db.cars.update_one(
+            {"id": legacy["id"]},
+            {"$set": {
+                "cost_price": round((legacy.get("price", 0) or 0) * 0.82, 2),
+                "warranty_until": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat(),
+            }, "$setOnInsert": {}}
+        )
     # storage
     try:
         init_storage()

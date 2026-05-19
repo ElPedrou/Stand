@@ -18,6 +18,7 @@ export default function CarForm({ initial, onDone, onCancel }) {
     brand: "", model: "", year: new Date().getFullYear(), price: 0, km: 0,
     fuel: "Diesel", transmission: "Manual", body_type: "Berlina", doors: 5,
     power_hp: 0, color: "", location: "Lisboa", description: "", images: [], featured: false,
+    cost_price: 0, warranty_until: "", sold: false, sold_price: null, sold_at: null,
   });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -58,6 +59,11 @@ export default function CarForm({ initial, onDone, onCancel }) {
         ...form,
         year: Number(form.year), price: Number(form.price), km: Number(form.km),
         doors: Number(form.doors), power_hp: Number(form.power_hp),
+        cost_price: Number(form.cost_price) || 0,
+        warranty_until: form.warranty_until || null,
+        sold: !!form.sold,
+        sold_price: form.sold_price === "" || form.sold_price == null ? null : Number(form.sold_price),
+        sold_at: form.sold_at || null,
       };
       if (initial?.id) {
         await api.patch(`/cars/${initial.id}`, payload);
@@ -112,6 +118,12 @@ export default function CarForm({ initial, onDone, onCancel }) {
           <Field label="Localização"><Input value={form.location} onChange={e => set("location", e.target.value)} className="rounded-none" data-testid="form-location" /></Field>
         </div>
 
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white border border-gray-200 p-6">
+          <Field label="Preço de custo (€)"><Input type="number" value={form.cost_price ?? 0} onChange={e => set("cost_price", e.target.value)} className="rounded-none" data-testid="form-cost" /></Field>
+          <Field label="Garantia válida até"><Input type="date" value={form.warranty_until ? form.warranty_until.slice(0,10) : ""} onChange={e => set("warranty_until", e.target.value ? new Date(e.target.value).toISOString() : "")} className="rounded-none" data-testid="form-warranty" /></Field>
+          <Field label="Preço de venda (se vendido)"><Input type="number" value={form.sold_price ?? ""} onChange={e => set("sold_price", e.target.value)} className="rounded-none" data-testid="form-sold-price" /></Field>
+        </div>
+
         <div className="bg-white border border-gray-200 p-6">
           <Label className="text-xs uppercase tracking-wider font-bold text-gray-600">Descrição</Label>
           <Textarea value={form.description} onChange={e => set("description", e.target.value)} rows={5} className="rounded-none mt-2" data-testid="form-description" />
@@ -148,6 +160,14 @@ export default function CarForm({ initial, onDone, onCancel }) {
             <p className="text-xs text-gray-500 mt-1">Aparece na homepage e no topo da listagem.</p>
           </div>
           <Switch checked={form.featured} onCheckedChange={v => set("featured", v)} data-testid="form-featured" />
+        </div>
+
+        <div className="flex items-center justify-between bg-white border border-gray-200 p-6">
+          <div>
+            <Label className="text-sm font-semibold">Vendido</Label>
+            <p className="text-xs text-gray-500 mt-1">Quando ativo, conta para receita e lucro realizado.</p>
+          </div>
+          <Switch checked={!!form.sold} onCheckedChange={v => { set("sold", v); if (v && !form.sold_at) set("sold_at", new Date().toISOString()); }} data-testid="form-sold" />
         </div>
 
         <div className="flex gap-2 justify-end">

@@ -109,6 +109,35 @@ export default function Home() {
         </div>
       </section>
 
+      {/* FIND MY CAR */}
+      <section className="bg-gray-900 text-white" data-testid="findcar-section">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+          <div>
+            <span className="inline-block text-xs tracking-[0.25em] uppercase font-bold text-[#E60000]">Serviço B2 Motors</span>
+            <h2 className="font-display font-black text-3xl sm:text-4xl tracking-tighter mt-2 leading-[1.05]">Encontramos o seu carro por si.</h2>
+            <p className="text-white/70 mt-4 max-w-lg">
+              Não vê o que procura? Diga-nos a marca, modelo, ano e orçamento — e nós procuramos o carro certo na nossa rede de stands e leilões. Sem custos.
+            </p>
+            <Link to="/encontrar-carro" className="inline-flex items-center gap-2 mt-8 bg-[#E60000] hover:bg-[#B30000] text-white font-bold tracking-wide px-6 h-12 transition-colors" data-testid="findcar-cta">
+              Procurar carro <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              { t: "Procura personalizada", d: "Encontramos por marca, modelo, ano, cor e orçamento." },
+              { t: "Inspeção técnica", d: "Cada carro com histórico de manutenção verificado." },
+              { t: "Garantia incluída", d: "Mínimo 12 meses em todos os carros entregues." },
+              { t: "Sem compromisso", d: "Resposta em 24-48h, sem qualquer custo." },
+            ].map((b) => (
+              <li key={b.t} className="border border-white/15 p-5">
+                <div className="font-display font-semibold text-base">{b.t}</div>
+                <div className="text-sm text-white/60 mt-1">{b.d}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* PARTNERS / ADVERTISE */}
       <section className="bg-[#002FA7] text-white" data-testid="partners-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
