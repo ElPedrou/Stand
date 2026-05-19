@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api, { formatPrice } from "../lib/api";
 import { Button } from "../components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "../components/ui/dialog";
 import { Trash2, Mail, Phone, Calendar } from "lucide-react";
 import { toast } from "sonner";
 
@@ -21,6 +22,7 @@ export default function AdminRequests() {
   const [items, setItems] = useState([]);
   const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState(null);
 
   const load = () => {
     setLoading(true);
@@ -39,10 +41,16 @@ export default function AdminRequests() {
   };
 
   const remove = async (id) => {
-    if (!confirm("Eliminar este pedido?")) return;
-    await api.delete(`/car-requests/${id}`);
-    toast.success("Pedido eliminado");
-    load();
+    setDeletingId(id);
+  };
+  const confirmRemove = async () => {
+    if (!deletingId) return;
+    try {
+      await api.delete(`/car-requests/${deletingId}`);
+      toast.success("Pedido eliminado");
+      setDeletingId(null);
+      load();
+    } catch { toast.error("Erro"); }
   };
 
   return (

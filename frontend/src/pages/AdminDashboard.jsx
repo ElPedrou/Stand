@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import api, { imgUrl, formatPrice, formatKm } from "../lib/api";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "../components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "../components/ui/dialog";
 import { Plus, Pencil, Trash2, Star, Search, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import CarForm from "./AdminCarForm";
@@ -18,6 +20,10 @@ export default function AdminDashboard() {
   const [editing, setEditing] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [tab, setTab] = useState("inventario");
+  const [sellDialog, setSellDialog] = useState(null); // car being sold
+  const [sellPrice, setSellPrice] = useState("");
+  const [deleteDialog, setDeleteDialog] = useState(null); // car being deleted
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -29,32 +35,63 @@ export default function AdminDashboard() {
 
   const refresh = () => setRefreshKey(k => k + 1);
 
-  const onDelete = async (id) => {
-    if (!confirm("Eliminar este carro?")) return;
-    await api.delete(`/cars/${id}`);
-    toast.success("Carro eliminado");
-    refresh();
-  };
   const onFeature = async (id) => {
-    await api.post(`/cars/${id}/feature`);
-    refresh();
+    try {
+      await api.post(`/cars/${id}/feature`);
+      refresh();
+    } catch { toast.error("Erro ao alterar destaque"); }
   };
-  const onMarkSold = async (car) => {
-    const value = prompt(`Preço de venda para ${car.brand} ${car.model}:`, String(car.price));
-    if (!value) return;
-    const sold_price = Number(value);
-    if (Number.isNaN(sold_price)) return toast.error("Valor inválido");
-    await api.patch(`/cars/${car.id}`, {
-      sold: true,
-      sold_price,
-      sold_at: new Date().toISOString(),
-    });
-    toast.success("Marcado como vendido");
-    refresh();
+
+  const openSellDialog = (car) => {
+    setSellDialog(car);
+    setSellPrice(String(car.price ?? ""));
   };
+
+  const confirmSell = async () => {
+    if (!sellDialog) return;
+    const sold_price = Number(sellPrice);
+    if (!sold_price || Number.isNaN(sold_price)) {
+      toast.error("Indique um preço de venda válido");
+      return;
+    }
+    setBusy(true);
+    try {
+      await api.patch(`/cars/${sellDialog.id}`, {
+        sold: true,
+        sold_price,
+        sold_at: new Date().toISOString(),
+      });
+      toast.success(`${sellDialog.brand} ${sellDialog.model} marcado como vendido`);
+      setSellDialog(null);
+      refresh();
+    } catch {
+      toast.error("Erro ao marcar como vendido");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const onMarkAvailable = async (car) => {
-    await api.patch(`/cars/${car.id}`, { sold: false });
-    refresh();
+    try {
+      await api.patch(`/cars/${car.id}`, { sold: false });
+      toast.success("De volta ao stock");
+      refresh();
+    } catch { toast.error("Erro"); }
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteDialog) return;
+    setBusy(true);
+    try {
+      await api.delete(`/cars/${deleteDialog.id}`);
+      toast.success("Carro eliminado");
+      setDeleteDialog(null);
+      refresh();
+    } catch {
+      toast.error("Erro ao eliminar");
+    } finally {
+      setBusy(false);
+    }
   };
 
   if (editing) {
@@ -143,7 +180,7 @@ export default function AdminDashboard() {
                             <CheckCircle2 className="w-3 h-3" /> Vendido
                           </button>
                         ) : (
-                          <button onClick={() => onMarkSold(c)} className="text-xs px-2 py-1 border border-gray-300 text-gray-700 hover:border-[#059669] hover:text-[#059669]" data-testid={`avail-${c.id}`}>
+                          <button onClick={() => openSellDialog(c)} className="text-xs px-2 py-1 border border-gray-300 text-gray-700 hover:border-[#059669] hover:text-[#059669]" data-testid={`avail-${c.id}`}>
                             Em stock
                           </button>
                         )}
@@ -155,7 +192,7 @@ export default function AdminDashboard() {
                       </td>
                       <td className="p-3 border-b border-gray-100 text-right">
                         <Button variant="ghost" size="sm" onClick={() => setEditing(c)} data-testid={`edit-${c.id}`}><Pencil className="w-4 h-4" /></Button>
-                        <Button variant="ghost" size="sm" onClick={() => onDelete(c.id)} className="text-[#E60000] hover:text-[#B30000]" data-testid={`delete-${c.id}`}><Trash2 className="w-4 h-4" /></Button>
+                        <Button variant="ghost" size="sm" onClick={() => setDeleteDialog(c)} className="text-[#E60000] hover:text-[#B30000]" data-testid={`delete-${c.id}`}><Trash2 className="w-4 h-4" /></Button>
                       </td>
                     </tr>
                   );
@@ -165,6 +202,59 @@ export default function AdminDashboard() {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Sell dialog */}
+      <Dialog open={!!sellDialog} onOpenChange={(o) => !o && setSellDialog(null)}>
+        <DialogContent className="rounded-none" data-testid="sell-dialog">
+          <DialogHeader>
+            <DialogTitle className="font-display font-black text-2xl tracking-tighter">Marcar como vendido</DialogTitle>
+            <DialogDescription>
+              {sellDialog && `${sellDialog.brand} ${sellDialog.model} · listado a ${formatPrice(sellDialog.price)}`}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            <Label htmlFor="sell-price" className="text-xs uppercase tracking-wider font-bold text-gray-600">Preço de venda (€)</Label>
+            <Input
+              id="sell-price"
+              type="number"
+              value={sellPrice}
+              onChange={(e) => setSellPrice(e.target.value)}
+              className="rounded-none"
+              autoFocus
+              data-testid="sell-price-input"
+            />
+            {sellDialog?.cost_price ? (
+              <p className="text-xs text-gray-500">
+                Custo: {formatPrice(sellDialog.cost_price)} · Lucro estimado: {formatPrice((Number(sellPrice) || 0) - sellDialog.cost_price)}
+              </p>
+            ) : null}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" className="rounded-none" onClick={() => setSellDialog(null)} data-testid="sell-cancel">Cancelar</Button>
+            <Button onClick={confirmSell} disabled={busy} className="rounded-none bg-[#059669] hover:bg-[#047857] text-white" data-testid="sell-confirm">
+              {busy ? "A guardar..." : "Confirmar venda"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete dialog */}
+      <Dialog open={!!deleteDialog} onOpenChange={(o) => !o && setDeleteDialog(null)}>
+        <DialogContent className="rounded-none" data-testid="delete-dialog">
+          <DialogHeader>
+            <DialogTitle className="font-display font-black text-2xl tracking-tighter">Eliminar carro</DialogTitle>
+            <DialogDescription>
+              {deleteDialog && `Tem a certeza que pretende eliminar ${deleteDialog.brand} ${deleteDialog.model}? Esta ação é permanente.`}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" className="rounded-none" onClick={() => setDeleteDialog(null)} data-testid="delete-cancel">Cancelar</Button>
+            <Button onClick={confirmDelete} disabled={busy} className="rounded-none bg-[#E60000] hover:bg-[#B30000] text-white" data-testid="delete-confirm">
+              {busy ? "A eliminar..." : "Eliminar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
