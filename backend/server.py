@@ -222,7 +222,7 @@ async def me(user: dict = Depends(get_current_user)):
     return user
 
 # ------------- Cars endpoints -------------
-ADMIN_ONLY_CAR_FIELDS = {"cost_price"}
+ADMIN_ONLY_CAR_FIELDS = {"cost_price", "sold_price", "sold_at"}
 
 def _strip_admin_fields(car: dict) -> dict:
     if not car:
