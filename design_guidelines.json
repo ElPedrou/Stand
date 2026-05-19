@@ -1,0 +1,115 @@
+{
+  "theme_and_archetype": {
+    "theme": "Light",
+    "archetype": "4 (Swiss & High-Contrast)",
+    "reasoning": "A used car marketplace requires extreme clarity, authority, and trust. The Swiss & High-Contrast archetype ensures maximum legibility for dense technical specifications, transparent pricing, and filtering, while retaining a premium e-commerce feel.",
+    "brand_name": "StandAuto"
+  },
+  "colors": {
+    "background": "#FFFFFF",
+    "surface": "#F9FAFB",
+    "surface_alt": "#F3F4F6",
+    "primary": "#002FA7",
+    "primary_hover": "#00227A",
+    "accent": "#E60000",
+    "text_primary": "#111827",
+    "text_secondary": "#4B5563",
+    "border": "#E5E7EB",
+    "success": "#059669"
+  },
+  "typography": {
+    "heading_font": "Outfit",
+    "body_font": "IBM Plex Sans",
+    "rules": {
+      "h1": "text-4xl sm:text-5xl tracking-tighter font-black text-gray-900",
+      "h2": "text-2xl sm:text-3xl tracking-tight font-bold text-gray-900",
+      "h3": "text-xl sm:text-2xl font-semibold text-gray-900",
+      "h4": "text-lg sm:text-xl font-medium text-gray-800",
+      "body": "text-base leading-relaxed text-gray-600",
+      "labels": "text-xs tracking-[0.15em] uppercase font-bold text-gray-500",
+      "price": "text-2xl font-bold text-primary tracking-tight"
+    }
+  },
+  "spacing_and_layout": {
+    "philosophy": "Generous Spacing Philosophy with Technical Grid borders for listings and data.",
+    "container_padding": "p-6 md:p-8",
+    "grid_patterns": {
+      "bento_grid": "Grid Layout for Car Details specs: grid-cols-2 md:grid-cols-4 gap-4",
+      "listings_grid": "Listings page main layout: grid-cols-1 lg:grid-cols-4 gap-8 (Sidebar col-span-1, Results col-span-3)"
+    },
+    "surface_strategies": {
+      "cards": "Flat background (bg-white), 1px subtle border (border-border), rounded-none or very slight rounded-sm. On hover: slight lift (-translate-y-1) and shadow-lg.",
+      "header": "Solid White background with 1px border-b to remain technical and clean.",
+      "admin_dashboard": "Grid Borders (The Technical Look) - border-collapse style layout, items with border-r border-b."
+    }
+  },
+  "motion_and_interaction": {
+    "hover_states": "All car cards must have group-hover scale-105 on the image and change border color.",
+    "buttons": "transition-transform active:scale-95. Primary buttons use bg-primary text-white hover:bg-primary_hover.",
+    "filters": "Smooth accordion transitions for the advanced filters sidebar."
+  },
+  "components_instructions": {
+    "header": "Must include Brand Logo, Navigation Links (Comprar, Vender, Favoritos, Comparar), and a distinct 'Entrar/Admin' CTA.",
+    "hero_search": "A prominent, high-contrast search module overlapping the hero image. Must include quick dropdowns for Marca (Brand), Modelo (Model), and Preço (Price), with an Accent colored 'Pesquisar' (Search) button.",
+    "brand_quick_filters": "A horizontal scrollable or grid list of car brand logos. Use SiAudi, SiBmw, SiMercedes, SiVolkswagen, SiFord from react-icons/si.",
+    "car_card": "Vertical layout. Image on top (max-h-48 object-cover). Below: Title (Brand + Model), Year & Mileage in a small technical row (text-xs), and Price in prominent primary color. Include a 'Favorite' heart icon absolute positioned top-right on the image.",
+    "advanced_filters_sidebar": "Sticky sidebar on desktop. Use Shadcn Accordion for filter categories: Marca, Modelo, Preço (Range Slider), Ano (Range Slider), Combustível, Quilómetros, Caixa.",
+    "car_detail_page": "Top: Gallery with one large main image and a grid of 3-4 smaller thumbnails. Right side: Price, Title, and 'Contactar Vendedor' primary button. Below: Bento grid for technical specs (Ano, Kms, Potência, Combustível, Portas).",
+    "car_comparator": "A side-by-side table view comparing 2-3 selected cars across all specs.",
+    "admin_dashboard": "Sidebar navigation (Inventário, Adicionar Carro, Mensagens). Main area: Data table (Shadcn Table) listing cars with actions to Edit, Remove, and highlight (Destacar).",
+    "testing": "All interactive elements MUST include data-testid (e.g., data-testid='search-button', data-testid='favorite-button')."
+  },
+  "media": {
+    "icons": "Use lucide-react for general icons (search, chevron, heart, user, map-pin, calendar). Use react-icons/si for car brand logos.",
+    "images": {
+      "hero_bg_1": {
+        "url": "https://images.unsplash.com/photo-1762077656289-fd2b6837ac9b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1Mjh8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBsdXh1cnklMjBjYXIlMjBvdXRkb29yfGVufDB8fHx8MTc3OTE4OTE0MXww&ixlib=rb-4.1.0&q=85",
+        "category": "hero",
+        "description": "Dark SUV parked on a dirt road at dusk - ideal for a high-contrast hero background."
+      },
+      "hero_bg_2": {
+        "url": "https://images.unsplash.com/photo-1773960256525-672a7865365b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1Mjh8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBsdXh1cnklMjBjYXIlMjBvdXRkb29yfGVufDB8fHx8MTc3OTE4OTE0MXww&ixlib=rb-4.1.0&q=85",
+        "category": "hero_light",
+        "description": "White SUV parked on a road with trees - alternative hero."
+      },
+      "car_listing_1": {
+        "url": "https://images.unsplash.com/photo-1600191763994-a5e80844476e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwyfHx1c2VkJTIwY2FyJTIwZGVhbGVyc2hpcHxlbnwwfHx8fDE3NzkxODkxNDF8MA&ixlib=rb-4.1.0&q=85",
+        "category": "listing",
+        "description": "Blue BMW M3 - sample listing image."
+      },
+      "car_listing_2": {
+        "url": "https://images.unsplash.com/photo-1600191763437-4262cefe23ab?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwxfHx1c2VkJTIwY2FyJTIwZGVhbGVyc2hpcHxlbnwwfHx8fDE3NzkxODkxNDF8MA&ixlib=rb-4.1.0&q=85",
+        "category": "listing",
+        "description": "Red car parked beside building - sample listing image."
+      },
+      "car_listing_3": {
+        "url": "https://images.unsplash.com/photo-1600191763005-8caf3a2dabd9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHw0fHx1c2VkJTIwY2FyJTIwZGVhbGVyc2hpcHxlbnwwfHx8fDE3NzkxODkxNDF8MA&ixlib=rb-4.1.0&q=85",
+        "category": "listing",
+        "description": "Red Chevrolet Camaro - sample listing image."
+      },
+      "car_interior_1": {
+        "url": "https://images.unsplash.com/photo-1611099711902-1228419f7113?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NDh8MHwxfHNlYXJjaHw0fHxjYXIlMjBpbnRlcmlvciUyMGRhc2hib2FyZHxlbnwwfHx8fDE3NzkxODkxNDF8MA&ixlib=rb-4.1.0&q=85",
+        "category": "detail_gallery",
+        "description": "Black car instrument panel cluster - use in detail page gallery."
+      },
+      "car_interior_2": {
+        "url": "https://images.unsplash.com/photo-1624818213542-f337c851c6fe?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NDh8MHwxfHNlYXJjaHwyfHxjYXIlMjBpbnRlcmlvciUyMGRhc2hib2FyZHxlbnwwfHx8fDE3NzkxODkxNDF8MA&ixlib=rb-4.1.0&q=85",
+        "category": "detail_gallery",
+        "description": "Black and silver steering wheel - use in detail page gallery."
+      },
+      "dealership_trust": {
+        "url": "https://images.unsplash.com/photo-1760976395927-3d3760798a58?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwzfHx1c2VkJTIwY2FyJTIwZGVhbGVyc2hpcHxlbnwwfHx8fDE3NzkxODkxNDF8MA&ixlib=rb-4.1.0&q=85",
+        "category": "trust_section",
+        "description": "Car dealership sign - used for 'About Us' or trust sections."
+      }
+    }
+  },
+  "pages_structure": {
+    "Home": "Hero with dark overlay and search component. Followed by 'Marcas Populares' (Popular Brands), 'Carros em Destaque' (Featured Cars carousel), and a 'Porquê o StandAuto?' trust section.",
+    "Listings": "Sidebar with advanced filters (Sticky). Main area: Grid of car cards, sorting dropdown top right, pagination at bottom.",
+    "Detail": "Breadcrumbs. Title and Price. Photo gallery. Main specs bento grid. Long description. 'Contactar Vendedor' fixed bottom on mobile / sticky right on desktop.",
+    "Favorites": "Simple grid of favorited cars. 'Comparar Selecionados' (Compare Selected) button.",
+    "Compare": "Table structure where rows are specs (Preço, Ano, Kms, etc.) and columns are cars.",
+    "Admin": "Protected route. Dashboard showing total cars, recent messages. 'Gerir Inventário' view with add/edit/delete/feature toggles."
+  }
+}
