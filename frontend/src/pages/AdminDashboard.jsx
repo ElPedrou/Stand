@@ -23,6 +23,7 @@ export default function AdminDashboard() {
     setLoading(true);
     api.get("/admin/cars", { params: { limit: 500, q: q || undefined } })
       .then(({ data }) => setCars(data))
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, [q, refreshKey, tab]);
 

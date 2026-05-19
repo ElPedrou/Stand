@@ -25,7 +25,7 @@ export default function AdminRequests() {
   const load = () => {
     setLoading(true);
     const params = filter === "all" ? {} : { status: filter };
-    api.get("/car-requests", { params }).then(({ data }) => setItems(data)).finally(() => setLoading(false));
+    api.get("/car-requests", { params }).then(({ data }) => setItems(data)).catch(() => {}).finally(() => setLoading(false));
   };
 
   useEffect(load, [filter]);

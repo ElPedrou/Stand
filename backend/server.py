@@ -209,7 +209,13 @@ async def login(data: LoginInput, response: Response, request: Request):
     access = create_access_token(user["id"], user["email"])
     refresh = create_refresh_token(user["id"])
     _set_auth_cookies(response, access, refresh)
-    return {"id": user["id"], "email": user["email"], "name": user.get("name"), "role": user.get("role")}
+    return {
+        "id": user["id"],
+        "email": user["email"],
+        "name": user.get("name"),
+        "role": user.get("role"),
+        "access_token": access,
+    }
 
 @api_router.post("/auth/logout")
 async def logout(response: Response):

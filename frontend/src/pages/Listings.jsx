@@ -20,7 +20,7 @@ export default function Listings() {
   useEffect(() => {
     setLoading(true);
     const params = { ...filters, sort, q: q || undefined };
-    api.get("/cars", { params }).then(({ data }) => setData(data)).finally(() => setLoading(false));
+    api.get("/cars", { params }).then(({ data }) => setData(data)).catch(() => {}).finally(() => setLoading(false));
   }, [filters, sort, q]);
 
   return (

@@ -8,7 +8,7 @@ export default function AdminStats() {
 
   useEffect(() => {
     setLoading(true);
-    api.get("/admin/stats").then(({ data }) => setStats(data)).finally(() => setLoading(false));
+    api.get("/admin/stats").then(({ data }) => setStats(data)).catch(() => {}).finally(() => setLoading(false));
   }, []);
 
   if (loading || !stats) return <div className="p-8 text-gray-500">A carregar estatísticas...</div>;
