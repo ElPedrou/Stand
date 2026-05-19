@@ -36,12 +36,12 @@ export default function Home() {
           <div className="absolute inset-0 hero-overlay" />
         </div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-36">
-          <span className="inline-block text-xs tracking-[0.25em] uppercase font-bold text-white/80 mb-4">Marketplace de Carros · Portugal</span>
+          <span className="inline-block text-xs tracking-[0.25em] uppercase font-bold text-white/80 mb-4">B2 Motors · Stand Automóvel</span>
           <h1 className="font-display font-black text-white text-4xl sm:text-5xl lg:text-6xl tracking-tighter max-w-3xl leading-[1.05]">
             Encontre o carro<br/>certo para si.
           </h1>
           <p className="mt-4 text-white/80 max-w-xl text-base sm:text-lg">
-            Milhares de carros usados e seminovos verificados, com garantia e financiamento.
+            O nosso inventário de carros usados e seminovos cuidadosamente selecionados, com garantia e financiamento.
           </p>
 
           {/* Search box */}
@@ -109,9 +109,29 @@ export default function Home() {
         </div>
       </section>
 
+      {/* PARTNERS / ADVERTISE */}
+      <section className="bg-[#002FA7] text-white" data-testid="partners-section">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <span className="text-xs tracking-[0.25em] uppercase font-bold text-white/70">Stands parceiros</span>
+            <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-tight mt-2">Outros stands? Anunciem connosco.</h2>
+            <p className="text-white/80 mt-2 max-w-2xl text-sm sm:text-base">
+              Somos um stand privado mas abrimos a montra a outros profissionais. Coloque os seus carros à frente de compradores qualificados.
+            </p>
+          </div>
+          <a
+            href="mailto:geral@b2motors.pt?subject=Anunciar%20no%20B2%20Motors"
+            className="inline-flex items-center justify-center bg-white text-[#002FA7] font-bold tracking-wide px-6 h-12 hover:bg-gray-100 transition-colors"
+            data-testid="partners-cta"
+          >
+            Falar com a equipa
+          </a>
+        </div>
+      </section>
+
       {/* TRUST */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20" data-testid="trust-section">
-        <span className="text-xs tracking-[0.15em] uppercase font-bold text-gray-500">Porquê StandAuto</span>
+        <span className="text-xs tracking-[0.15em] uppercase font-bold text-gray-500">Porquê B2 Motors</span>
         <h2 className="font-display font-bold text-2xl sm:text-3xl tracking-tight mb-10">Compre com confiança</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[

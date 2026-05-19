@@ -361,7 +361,7 @@ async def serve_file(path: str):
 # ------------- Health -------------
 @api_router.get("/")
 async def root():
-    return {"name": "StandAuto API", "status": "ok"}
+    return {"name": "B2 Motors API", "status": "ok"}
 
 # ------------- Seed -------------
 SAMPLE_CARS = [

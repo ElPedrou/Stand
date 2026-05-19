@@ -21,7 +21,7 @@ export default function Header() {
           <div className="w-9 h-9 bg-[#002FA7] flex items-center justify-center">
             <CarIcon className="w-5 h-5 text-white" />
           </div>
-          <span className="font-display font-black text-xl tracking-tighter">StandAuto</span>
+          <span className="font-display font-black text-xl tracking-tighter">B2 Motors</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-8">
